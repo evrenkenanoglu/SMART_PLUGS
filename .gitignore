@@ -1,0 +1,11 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime agent hooks
+.github/modernize/.runtime/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,46 @@
+@startuml
+skinparam componentStyle rectangle
+
+package "PCB Physical Layout" {
+    
+    package "High Voltage Zone (Hot)" #FFDDDD {
+        [AC Input Terminal] 
+        [Fuse & MOV]
+        [AC/DC PSU (Primary)]
+        
+        rectangle "Relay Outputs" {
+            [Relay 1 NO/COM]
+            [Relay 2 NO/COM]
+            [Relay 3 NO/COM]
+            [Relay 4 NO/COM]
+        }
+    }
+
+    rectangle " Isolation Barrier (Air Gap / Slots) " #White {
+        note right of [AC/DC PSU (Primary)] : 6mm+ Creepage\nRequired here
+    }
+
+    package "Low Voltage Zone (Cold)" #DDFFDD {
+        [AC/DC PSU (Secondary)] -> [5V Rail]
+        [5V Rail] -> [3.3V LDO]
+        
+        [ESP32-WROOM] <-> [MCP23017] : I2C
+        
+        rectangle "Driver Circuit" {
+            [Transistor Array]
+            note bottom of [Transistor Array]
+                Controls Relay Coil (5V)
+                AND Status LEDs together
+            end note
+        }
+        
+        [MCP23017] --> [Transistor Array]
+        [Transistor Array] --> [Relay Coils (Inside Relays)]
+        
+        rectangle "User Interface" {
+            [4x Tactile Buttons]
+            [4x LEDs]
+        }
+    }
+}
+@enduml

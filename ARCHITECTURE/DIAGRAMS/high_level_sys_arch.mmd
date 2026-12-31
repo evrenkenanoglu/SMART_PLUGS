@@ -1,0 +1,58 @@
+graph TD
+    %% Define Styles
+    classDef highvoltage fill:#f96,stroke:#333,stroke-width:2px;
+    classDef lowvoltage fill:#9cf,stroke:#333,stroke-width:2px;
+    classDef logic fill:#cfc,stroke:#333,stroke-width:2px;
+
+    subgraph HV_Side [High Voltage Side / AC Mains]
+        AC_IN[AC Input L/N] --> PROT[Protection<br/>Fuse, MOV, EMI Filter]
+        PROT --> PSU[AC/DC Module<br/>220V to 5V]
+        PROT --> RELAYS_AC[Relay Contacts<br/>Switching AC Load]
+    end
+
+    subgraph LV_Side [Low Voltage Side]
+        PSU --> RAIL_5V[5V Rail]
+        RAIL_5V --> LDO[LDO Regulator<br/>3.3V]
+        
+        RAIL_5V -. Power .-> RELAY_COILS
+        LDO -. Power .-> ESP32
+        LDO -. Power .-> MCP23017
+
+        subgraph Logic_Core [Control Logic]
+            ESP32[ESP32 8MB<br/>Controller] 
+            MCP23017[MCP23017<br/>IO Expander]
+            
+            ESP32 <== I2C Bus<br/>SDA/SCL ==> MCP23017
+        end
+
+        subgraph UI_Inputs [Input Interface]
+            BTN1[Button 1] -->|GPB0| MCP23017
+            BTN2[Button 2] -->|GPB1| MCP23017
+            BTN3[Button 3] -->|GPB2| MCP23017
+            BTN4[Button 4] -->|GPB3| MCP23017
+        end
+
+        subgraph Drive_Stage [Output Driver Stage]
+            direction TB
+            MCP23017 -- GPA0 --> DRV1[Transistor Driver 1]
+            MCP23017 -- GPA1 --> DRV2[Transistor Driver 2]
+            MCP23017 -- GPA2 --> DRV3[Transistor Driver 3]
+            MCP23017 -- GPA3 --> DRV4[Transistor Driver 4]
+
+            %% The Key Requirement: Signal splits to Coil and LED
+            DRV1 --> RELAY1[Relay Coil 1] & LED1[LED 1]
+            DRV2 --> RELAY2[Relay Coil 2] & LED2[LED 2]
+            DRV3 --> RELAY3[Relay Coil 3] & LED3[LED 3]
+            DRV4 --> RELAY4[Relay Coil 4] & LED4[LED 4]
+        end
+    end
+
+    %% Wiring High Voltage Control
+    RELAY1 -.-> RELAYS_AC
+    RELAY2 -.-> RELAYS_AC
+    RELAY3 -.-> RELAYS_AC
+    RELAY4 -.-> RELAYS_AC
+
+    class AC_IN,PROT,RELAYS_AC highvoltage;
+    class PSU,RAIL_5V,LDO,DRV1,DRV2,DRV3,DRV4 lowvoltage;
+    class ESP32,MCP23017,BTN1,BTN2,BTN3,BTN4 logic;

@@ -1,0 +1,9 @@
+[submodule "HW"]
+	path = HW
+	url = https://github.com/evrenkenanoglu/smart_plugs_hw_design.git
+[submodule "MECHANICAL"]
+	path = MECHANICAL
+	url = https://github.com/evrenkenanoglu/Smart_Plugs_Mechanical.git
+[submodule "SW"]
+	path = SW
+	url = https://github.com/evrenkenanoglu/Smart_Plugs_SW.git
